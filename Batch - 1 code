@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Placement Pro | Campus Recruitment 2026</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #64748b;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #0f172a;
+            --bg: #f8fafc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: var(--bg);
+            color: var(--dark);
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            background: white;
+            padding: 1rem 10%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky; top: 0; z-index: 1000;
+        }
+
+        .logo { 
+            font-size: 1.6rem; 
+            font-weight: 800; 
+            color: var(--primary); 
+            display: flex; 
+            align-items: center; 
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .nav-links button {
+            background: none; border: none; margin-left: 20px;
+            font-weight: 600; cursor: pointer; color: var(--secondary);
+            transition: 0.3s;
+        }
+
+        .nav-links button:hover { color: var(--primary); }
+
+        /* --- LAYOUT --- */
+        section { display: none; padding: 3rem 10%; min-height: 80vh; }
+        section.active { display: block; animation: fadeIn 0.4s ease-out; }
+
+        .card {
+            background: white; padding: 2rem; border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        /* --- FORMS & BUTTONS --- */
+        .auth-toggle { display: flex; margin-bottom: 2rem; border-bottom: 2px solid #e2e8f0; }
+        .auth-tab { flex: 1; padding: 10px; border: none; background: none; cursor: pointer; font-weight: 700; color: var(--secondary); }
+        .auth-tab.active { color: var(--primary); border-bottom: 3px solid var(--primary); }
+
+        input, select {
+            width: 100%; padding: 12px; margin-bottom: 15px;
+            border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;
+        }
+
+        .btn {
+            padding: 12px 24px; border: none; border-radius: 6px;
+            font-weight: 600; cursor: pointer; transition: 0.2s;
+        }
+        .btn-primary { background: var(--primary); color: white; width: 100%; }
+        .btn-dark { background: var(--dark); color: white; }
+        
+        /* --- TABLES --- */
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f1f5f9; color: var(--secondary); font-size: 0.9rem; }
+
+        .status-badge {
+            padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase;
+        }
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-shortlisted { background: #dcfce7; color: #166534; }
+        .status-rejected { background: #fee2e2; color: #991b1b; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo" onclick="showSection('home')">
+            <span>🚀 PlacementPro</span>
+        </div>
+        <div class="nav-links">
+            <button onclick="showSection('home')">Home</button>
+            <button onclick="showSection('student-portal')">Student Portal</button>
+            <button onclick="showSection('admin-portal')">Admin Panel</button>
+        </div>
+    </nav>
+
+    <section id="home" class="active">
+        <div style="text-align: center; padding-top: 50px;">
+            <h1 style="font-size: 3rem;">Bridge The Gap To Your Career.</h1>
+            <p style="color: var(--secondary); font-size: 1.2rem;">The official recruitment portal for the Class of 2026.</p>
+            <br>
+            <button class="btn btn-primary" style="width: auto; padding: 15px 40px;" onclick="showSection('student-portal')">Student Registration</button>
+        </div>
+    </section>
+
+    <section id="student-portal">
+        <div id="student-auth" class="card" style="max-width: 450px; margin: auto;">
+            <div class="auth-toggle">
+                <button class="auth-tab active" id="tab-reg" onclick="switchAuth('reg')">Register</button>
+                <button class="auth-tab" id="tab-login" onclick="switchAuth('login')">Sign In</button>
+            </div>
+
+            <form id="student-form" onsubmit="handleAuth(event)">
+                <div id="registration-only">
+                    <label>Full Name</label>
+                    <input type="text" id="s-name" placeholder="John Doe">
+                    <label>Current CGPA</label>
+                    <input type="number" id="s-cgpa" step="0.01" placeholder="9.50">
+                    <label>Upload Resume (Filename)</label>
+                    <input type="file" id="s-resume">
+                </div>
+                <label>University Email</label>
+                <input type="email" id="s-email" placeholder="student@university.edu" required>
+                <button type="submit" id="auth-submit-btn" class="btn btn-primary">Create Account</button>
+            </form>
+        </div>
+
+        <div id="student-dashboard" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2>Welcome, <span id="user-name-display"></span></h2>
+                <button onclick="logout()" class="btn btn-dark" style="padding: 8px 16px;">Logout</button>
+            </div>
+            <div class="card">
+                <h3>Available Job Openings</h3>
+                <table id="job-table">
+                    <thead><tr><th>Company</th><th>Role</th><th>Package</th><th>Action</th></tr></thead>
+                    <tbody id="job-list-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="admin-portal">
+        <div id="admin-lock" class="card" style="max-width: 400px; margin: auto; text-align: center;">
+            <span style="font-size: 3rem;">🔒</span>
+            <h3>Admin Access Required</h3>
+            <input type="password" id="admin-pass" placeholder="Enter Security Key (admin123)">
+            <button onclick="unlockAdmin()" class="btn btn-primary">Unlock Panel</button>
+        </div>
+
+        <div id="admin-content" style="display: none;">
+            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px;">
+                <div class="card">
+                    <h3>Post New Job</h3>
+                    <form onsubmit="addJob(event)">
+                        <input type="text" id="post-company" placeholder="Company Name" required>
+                        <input type="text" id="post-role" placeholder="Job Role (e.g. SDE)" required>
+                        <input type="text" id="post-package" placeholder="Package (e.g. 15 LPA)" required>
+                        <button type="submit" class="btn btn-primary">Publish Job</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>Student Applications & Resumes</h3>
+                    <table>
+                        <thead>
+                            <tr><th>Student (CGPA)</th><th>Company</th><th>Resume</th><th>Status</th></tr>
+                        </thead>
+                        <tbody id="admin-app-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // --- DATA INITIALIZATION ---
+        let students = JSON.parse(localStorage.getItem('p_students')) || [];
+        let jobs = JSON.parse(localStorage.getItem('p_jobs')) || [
+            { id: 1, company: "Microsoft", role: "Software Engineer", package: "45 LPA" }
+        ];
+        let apps = JSON.parse(localStorage.getItem('p_apps')) || [];
+        let currentUser = null;
+        let mode = 'reg';
+
+        function showSection(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        // --- STUDENT AUTH LOGIC ---
+        function switchAuth(m) {
+            mode = m;
+            document.getElementById('registration-only').style.display = m === 'reg' ? 'block' : 'none';
+            document.getElementById('auth-submit-btn').innerText = m === 'reg' ? 'Create Account' : 'Sign In';
+            document.getElementById('tab-reg').classList.toggle('active', m === 'reg');
+            document.getElementById('tab-login').classList.toggle('active', m === 'login');
+        }
+
+        function handleAuth(e) {
+            e.preventDefault();
+            const email = document.getElementById('s-email').value;
+
+            if (mode === 'reg') {
+                const name = document.getElementById('s-name').value;
+                const cgpa = document.getElementById('s-cgpa').value;
+                const resume = document.getElementById('s-resume').files[0]?.name || "resume.pdf";
+
+                if (students.find(s => s.email === email)) return alert("User exists!");
+                
+                const newUser = { name, email, cgpa, resume };
+                students.push(newUser);
+                localStorage.setItem('p_students', JSON.stringify(students));
+                currentUser = newUser;
+            } else {
+                const user = students.find(s => s.email === email);
+                if (!user) return alert("User not found! Please register.");
+                currentUser = user;
+            }
+            enterDashboard();
+        }
+
+        function enterDashboard() {
+            document.getElementById('student-auth').style.display = 'none';
+            document.getElementById('student-dashboard').style.display = 'block';
+            document.getElementById('user-name-display').innerText = currentUser.name;
+            renderJobs();
+        }
+
+        // --- JOB LOGIC ---
+        function renderJobs() {
+            const body = document.getElementById('job-list-body');
+            body.innerHTML = jobs.map(j => {
+                const applied = apps.find(a => a.studentEmail === currentUser.email && a.jobId === j.id);
+                return `
+                    <tr>
+                        <td><b>${j.company}</b></td>
+                        <td>${j.role}</td>
+                        <td>${j.package}</td>
+                        <td>
+                            <button class="btn btn-dark" style="padding: 5px 10px; background:${applied ? '#94a3b8' : ''}" 
+                                onclick="applyJob(${j.id})" ${applied ? 'disabled' : ''}>
+                                ${applied ? 'Applied' : 'Apply'}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function applyJob(jobId) {
+            const job = jobs.find(j => j.id === jobId);
+            apps.push({
+                studentName: currentUser.name,
+                studentEmail: currentUser.email,
+                studentCgpa: currentUser.cgpa,
+                studentResume: currentUser.resume,
+                company: job.company,
+                jobId: jobId,
+                status: 'pending'
+            });
+            localStorage.setItem('p_apps', JSON.stringify(apps));
+            renderJobs();
+            alert("Applied successfully to " + job.company);
+        }
+
+        // --- ADMIN LOGIC ---
+        function unlockAdmin() {
+            if(document.getElementById('admin-pass').value === 'admin123') {
+                document.getElementById('admin-lock').style.display = 'none';
+                document.getElementById('admin-content').style.display = 'block';
+                renderAdminView();
+            } else { alert("Incorrect Password!"); }
+        }
+
+        function addJob(e) {
+            e.preventDefault();
+            jobs.push({
+                id: Date.now(),
+                company: document.getElementById('post-company').value,
+                role: document.getElementById('post-role').value,
+                package: document.getElementById('post-package').value
+            });
+            localStorage.setItem('p_jobs', JSON.stringify(jobs));
+            e.target.reset();
+            renderAdminView();
+        }
+
+        function updateStatus(index, newStatus) {
+            apps[index].status = newStatus;
+            localStorage.setItem('p_apps', JSON.stringify(apps));
+            renderAdminView();
+        }
+
+        function renderAdminView() {
+            const body = document.getElementById('admin-app-body');
+            body.innerHTML = apps.map((a, index) => `
+                <tr>
+                    <td><b>${a.studentName}</b><br><small>GPA: ${a.studentCgpa}</small></td>
+                    <td>${a.company}</td>
+                    <td><a href="#" onclick="alert('Viewing: ${a.studentResume}')">📄 ${a.studentResume}</a></td>
+                    <td>
+                        <select onchange="updateStatus(${index}, this.value)" class="status-${a.status}">
+                            <option value="pending" ${a.status === 'pending' ? 'selected' : ''}>Pending</option>
+                            <option value="shortlisted" ${a.status === 'shortlisted' ? 'selected' : ''}>Shortlisted</option>
+                            <option value="rejected" ${a.status === 'rejected' ? 'selected' : ''}>Rejected</option>
+                        </select>
+                    </td>
+                </tr>
+            `).join('') || "<tr><td colspan='4'>No applications yet.</td></tr>";
+        }
+
+        function logout() { location.reload(); }
+    </script>
+</body>
+</html>
